@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <!-- Changelog
+  2026-12-09  Euro Cap container "EUROCAP 21-12-26" due 21 Dec 2026 (PEHTM0201 2,000, MILHTM0201 600)
+              added once, on load (PO_ADDS), so it reaches every browser copy and the next Publish.
+              Skipped if a PO with that ref already exists (active or booked in). Keys unchanged.
   2026-11-20  AF129 -> C129: eight codes with stock until C129 lands (11 Jan) are moved off the air
               freight and onto C129 Revised once, on load (PO_MOVES): TWCT3082MM26 72, CT0196MM03 120,
               CT3082XXL03 42, CT0196LL03 280, CJM0193MM01 160, CICJ0193MM01 40, CJM0193XL01 10,
@@ -1205,6 +1208,22 @@ function movePOLines(){
   if(n) console.log('PO lines moved:', n);
   return n;
 }
+// Whole POs added once, on load, when the PO is not in the tracker (active or
+// booked in). 9 Dec 2026: Euro Cap container of mesh hats due 21 Dec (not a
+// Clockwork container, so it never came through the container paste).
+var PO_ADDS=[{ref:'EUROCAP 21-12-26', date:'2026-12-21', supplier:'Euro Cap', items:[{code:'PEHTM0201', qty:2000}, {code:'MILHTM0201', qty:600}]}];
+function addPOs(){
+  var n=0;
+  PO_ADDS.forEach(function(a){
+    var have=cPOs.concat(bookedPOs).some(function(po){ return (po.ref||'').toUpperCase()===a.ref.toUpperCase(); });
+    if(have) return;
+    var po={ref:a.ref, date:a.date, items:a.items.map(function(i){ return {code:i.code, qty:i.qty}; })};
+    if(a.supplier) po.supplier=a.supplier;
+    cPOs.push(po); n++;
+  });
+  if(n) console.log('POs added:', n);
+  return n;
+}
 function repairPOs(){
   var n=0;
   PO_REPAIRS.forEach(function(r){
@@ -1217,6 +1236,7 @@ function repairPOs(){
   });
   if(n) console.log('PO lines repaired:', n);
   n+=movePOLines();
+  n+=addPOs();
   return n;
 }
 function savePO(){ if(!IS_EDITOR) return;
