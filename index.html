@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <!-- Changelog
+  2026-12-10  On Request and Obsolete tiles (and the "needs action" status filters) showed an empty
+              list: the generic status check ran after the needs-action check and rejected every row.
+              Fixed in the table, header tick box and reset-cartons filters. Stored data unchanged.
   2026-12-10  C129 (due 11 Jan 2027, 46,354 units) and C130 (due 28 Feb 2027, 34,368 units) re-added once,
               on load (PO_ADDS), from Clockwork's 9 Dec ship plan after the old POs were deleted in the editor.
               Added POs now get the cloth check stamp like a pasted PO. Keys unchanged.
@@ -2429,7 +2432,7 @@ function tickAll(state){ if(!IS_EDITOR) return;
     if(sf==='active'&&(r.status==='obsolete'||r.status==='request')) return;
     else if(sf==='reqneed'&&!reqNeedsAction(r)) return;
     else if(sf==='obsneed'&&!obsNeedsAction(r)) return;
-    else if(sf&&sf!=='active'&&r.status!==sf) return;
+    else if(sf&&sf!=='active'&&sf!=='reqneed'&&sf!=='obsneed'&&r.status!==sf) return;
     if(of==='air'&&r.airFreightQty<=0) return;
     if(of==='cont'&&r.containerOrderQty<=0) return;
     if(of==='onsop'&&r.onSOP<=0) return;
@@ -2549,7 +2552,7 @@ function resetCartons(){
     if(sf==='active'&&(r.status==='obsolete'||r.status==='request')) return;
     else if(sf==='reqneed'&&!reqNeedsAction(r)) return;
     else if(sf==='obsneed'&&!obsNeedsAction(r)) return;
-    else if(sf&&sf!=='active'&&r.status!==sf) return;
+    else if(sf&&sf!=='active'&&sf!=='reqneed'&&sf!=='obsneed'&&r.status!==sf) return;
     if(of==='air'&&r.airFreightQty<=0) return;
     if(of==='cont'&&r.containerOrderQty<=0) return;
     if(of==='oncont'&&r.onContainer<=0) return;
@@ -2592,7 +2595,7 @@ function renderTable(){
     if(sf==='active'&&(r.status==='obsolete'||r.status==='request')) return false;
     else if(sf==='reqneed'&&!reqNeedsAction(r)) return false;
     else if(sf==='obsneed'&&!obsNeedsAction(r)) return false;
-    else if(sf&&sf!=='active'&&r.status!==sf) return false;
+    else if(sf&&sf!=='active'&&sf!=='reqneed'&&sf!=='obsneed'&&r.status!==sf) return false;
     if(of==='air'&&r.airFreightQty<=0) return false;
     if(of==='cont'&&r.containerOrderQty<=0) return false;
     if(of==='onsop'&&r.onSOP<=0) return false;
