@@ -47,6 +47,21 @@ container: type or pick the stock code and the units. A code already on the
 container has the units added to its line; a code not in the stock data is
 allowed, but named, since the projected-stock list only shows codes it knows.
 
+## Sage PO file (B2B_PO_TIB)
+
+Each container PO card has a **Sage PO file** button that writes the CSV the
+Sage routine imports from the `B2B_PO_TIB` folder.
+
+- Tibard codes go on the plain (home) code to the **Home** warehouse. The BULK
+  codes for Tibard's own products were retired on 27 Nov 2026.
+- **Oliver Harvey codes (OH prefix) go on their BULK code (`BULK` + code) to the
+  Bulk warehouse** (since 14 Dec 2026). The BULK prefix is now used for any
+  non-Tibard stock held in Tibard, so the OH stock on the shelf was written off
+  the OH codes and added into the BULKOH codes the same day. The planner keeps
+  the OH code on its rows and PO lines; Sage's stock sheet pools Bulk + Home
+  per home code, so the stock paste still lands on the right row. The
+  completion message and the PO card say how many lines went on BULK codes.
+
 ## Clockwork prices and container values
 
 **Price list** in the editor's header opens the Clockwork price list. Paste
