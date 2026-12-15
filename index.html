@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <!-- Changelog
+  2026-12-15  C130 top-up: Luke's 15 Dec additions (7,858 units, 81 lines, trimmed from 233 to 140 cartons so
+              the container stays within 850 cartons) applied once, on load: 13 codes already on C130 go up by the
+              addition (PO_REPAIRS, matched by the 9 Dec qty), 68 new codes join the PO (PO_LINE_ADDS). data.json
+              updated the same way. Nothing on the original C130 is reduced. Keys unchanged.
   2026-12-10  C130: CT0196LL01 and CT0196XL01 added at 40 each, once, on load (new PO_LINE_ADDS list adds
               lines to an existing PO while the code is not yet on it). Keys unchanged.
   2026-12-10  C129: the 40 XXL bakers tops are on the Sage code WT4004XX01 again (Clockwork's plan spelt it
@@ -1195,7 +1199,10 @@ var PO_REPAIRS=[{ref:'AF129', lines:{CJM0193LL03:[538.8,120], CT3082MM03:[8089.2
   CT3082SS03:[179.76,42], HT016003:[840,800], TWAPP281503:[447.12,324], OHAP300515:[2004,400], OHAP3005248:[2004,400], OHCJSCUMBRIA3601:[145,20]}},
   // 10 Dec 2026: Clockwork's ship plan spells the XXL bakers top WT4004XXL01; the Sage code is WT4004XX01.
   // Put the 40 back on the Sage code and empty the Clockwork-spelt line (zero lines are then dropped).
-  {ref:'C129', lines:{WT4004XX01:[0,40], WT4004XXL01:[40,0]}}];
+  {ref:'C129', lines:{WT4004XX01:[0,40], WT4004XXL01:[40,0]}},
+  // 15 Dec 2026: C130 top-up. Codes already on C130 go from Clockwork's 9 Dec qty to that plus Luke's addition
+  // (trimmed to fit 850 cartons). Matched by the old qty, so a line already topped up is never touched twice.
+  {ref:'C130', lines:{CICJ01935401:[20,60], CJ0193LL03:[40,120], CICJ0193SS03:[360,480], CICJ0193LL03:[520,720], CJM01935201:[10,50], CT30824826:[40,80], CT3082LL26:[40,240], CT3082MM26:[240,360], CT3082XS26:[40,80], PEAPP052103PC:[840,960], TWCICJRS0193MM03:[96,192], WAGCJM01935201:[20,60], OHAP300583:[480,560]}}];
 // Lines moved from one PO to another once, on load. 20 Nov 2026: C129 slipped to
 // 11 Jan (a quiet month) and these eight AF129 codes have stock until then, so
 // Luke moved them to the container. A line moves only while it sits on the
@@ -1233,7 +1240,9 @@ var PO_ADDS=[{ref:'EUROCAP 21-12-26', date:'2026-12-21', supplier:'Euro Cap', it
   {ref:'C130', date:'2027-02-28', items:[{code:'APPR15503', qty:480}, {code:'CICJ01935201', qty:160}, {code:'CICJ01935203', qty:120}, {code:'CICJ01935401', qty:20}, {code:'CICJ0193LL01', qty:840}, {code:'CICJ0193LL03', qty:520}, {code:'CICJ0193MM01', qty:1080}, {code:'CICJ0193MM03', qty:960}, {code:'CICJ0193SS03', qty:360}, {code:'CICJ0193XL01', qty:120}, {code:'CICJ0193XL03', qty:320}, {code:'CICJ0193XS01', qty:40}, {code:'CICJ0193XS03', qty:40}, {code:'CICJM0193LL01', qty:440}, {code:'CICJM0193MM01', qty:1200}, {code:'CICJM0193XL03', qty:40}, {code:'CJ0193LL01', qty:200}, {code:'CJ0193LL03', qty:40}, {code:'CJ0193MM01', qty:120}, {code:'CJM01935201', qty:10}, {code:'CJM0193LL01', qty:240}, {code:'CJM0193MM01', qty:200}, {code:'CJM0193XL01', qty:80}, {code:'CJM0193XL03', qty:20}, {code:'CT01964603', qty:80}, {code:'CT01964803', qty:80}, {code:'CT0196LL03', qty:280}, {code:'CT0196MM03', qty:400}, {code:'CT0196XL03', qty:280}, {code:'CT0196XS03', qty:80}, {code:'CT30824803', qty:42}, {code:'CT30824826', qty:40}, {code:'CT3082LL03', qty:2688}, {code:'CT3082LL26', qty:40}, {code:'CT3082MM03', qty:4788}, {code:'CT3082MM26', qty:240}, {code:'CT3082SS03', qty:1008}, {code:'CT3082XL03', qty:420}, {code:'CT3082XS03', qty:84}, {code:'CT3082XS26', qty:40}, {code:'CT3082XXL03', qty:168}, {code:'MILAPP052103PC', qty:60}, {code:'OHAP300515', qty:2960}, {code:'OHAP3005248', qty:2000}, {code:'OHAP300583', qty:480}, {code:'PEAPP052103PC', qty:840}, {code:'TWAP052003', qty:2808}, {code:'TWAP052031', qty:1800}, {code:'TWAP052031P', qty:1656}, {code:'TWAPP0771224', qty:320}, {code:'TWCICJRS0193LL03', qty:576}, {code:'TWCICJRS0193MM03', qty:96}, {code:'TWCICJRS0193XL03', qty:512}, {code:'TWCT3082LL03', qty:1116}, {code:'TWCT3082MM03', qty:360}, {code:'TWCT3082MM26', qty:36}, {code:'WAGCJM01935201', qty:20}, {code:'WAGCJM0193LL01', qty:200}, {code:'WAGCJM0193XL01', qty:120}, {code:'CT0196LL01', qty:40}, {code:'CT0196XL01', qty:40}]}];
 // Lines added to an existing PO once, on load, only while the code is not yet on that PO.
 // 10 Dec 2026: CT0196LL01 / CT0196XL01 40 each on C130 (on-request codes with SO demand, nothing coming).
-var PO_LINE_ADDS=[{ref:'C130', lines:{CT0196LL01:40, CT0196XL01:40}}];
+var PO_LINE_ADDS=[{ref:'C130', lines:{CT0196LL01:40, CT0196XL01:40}},
+  // 15 Dec 2026: C130 top-up, codes not on C130 before (see PO_REPAIRS for the codes that were).
+  {ref:'C130', lines:{AP300547BS:80, APP300503:400, CJ0193XS01:40, CJ0193MM03:40, CJM0193SS01:80, CICJM0193XS01:40, CICJM0193SS01:160, CICJM0193XL01:200, CICJM01935201:80, CJM0193SS03:120, CJM0193MM03:80, CJM0193LL03:40, CICJM0193XS03:80, CT0196LL26:80, CT0196MM26:80, CT0196SS26:40, CT0196SS28:40, CT0196XL26:40, CT3082SS26:80, CT3082XL26:80, PEAP059764:160, TGIWCL241507:800, TWAP052034:72, WAGHTM016015:800, NHSPLTR40320615U:40, NHSPLTR40320815U:80, NHSPLTR40321015U:80, NHSPLTR40321615U:40, NHSPLTR40323215U:10, 'NHSPTT06480601/06':80, 'NHSPTT06480801/06':120, 'NHSPTT06481001/06':120, 'NHSPTT06481201/06':120, 'NHSPTT06481401/06':120, 'NHSPTT06481601/06':80, 'NHSPTT06481801/06':80, 'NHSPLD90390601/06':20, 'NHSPLD90390801/06':40, 'NHSPLD90391401/06':20, 'NHSPTT06481001/221':80, 'NHSPLD90390601/221':20, 'NHSPLD90391001/221':20, 'NHSPLD90391201/221':10, 'NHSPLD90392401/221':10, 'NHSPLD90393201/221':10, 'NHSPTTG06493001/06':40, 'NHSPTTG06494201/06':40, 'NHSPTTG06494801/06':20, 'NHSPTTNCLTPS1292/01':40, 'NHSPTTNCLTPS1492/01':20, 'NHSPTTNCLTPS1692/01':20, 'NHSPTTNCMT3892/01':10, 'NHSPTTNCMT4292/01':20, NHSPMTR30893215U:40, NHSPMTR30893615U:40, OHAP300503PC:800, OHCJCUMBRIA3801:40, OHCJCUMBRIA4001:40, OHCJCUMBRIA4201:80, OHCJCUMBRIA4401:80, OHCJCUMBRIA4601:40, OHCJCUMBRIA4801:40, OHCJCUMBRIA5201:40, OHCJSCUMBRIA3601:40, OHCJSCUMBRIA4001:40, OHCJSCUMBRIA4201:40, OHCJSCUMBRIA4601:80, OHCJSCUMBRIA4801:80}}];
 function addPOLines(){
   var n=0;
   PO_LINE_ADDS.forEach(function(a){
@@ -1263,7 +1272,7 @@ function addPOs(){
   if(n) console.log('POs added:', n);
   return n;
 }
-function repairPOs(){
+function applyPORepairs(){
   var n=0;
   PO_REPAIRS.forEach(function(r){
     cPOs.forEach(function(po){
@@ -1275,9 +1284,14 @@ function repairPOs(){
   });
   // Lines left at 0 units (e.g. a code emptied by a repair) are dropped so they never print on a PO file
   cPOs.forEach(function(po){ var b=po.items.length; po.items=po.items.filter(function(it){ return it.qty>0; }); n+=b-po.items.length; });
+  return n;
+}
+function repairPOs(){
+  var n=applyPORepairs();
   if(n) console.log('PO lines repaired:', n);
   n+=movePOLines();
   n+=addPOs();
+  n+=applyPORepairs();   // a PO just added from PO_ADDS may itself need a later repair (e.g. the C130 top-up)
   n+=addPOLines();
   return n;
 }
