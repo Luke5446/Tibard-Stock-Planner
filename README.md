@@ -200,3 +200,27 @@ container is being planned rather than when Clockwork say so.
 - The report, the mappings and the Shipped ticks are saved with the plan
   and published with it, so the view-only page shows the same tab, without
   the import or the mapping controls.
+
+## Sage feed for the stock paste (sage/stock_planner_feed.sql)
+
+Since 17 Dec 2026 the stock paste comes from one SQL script instead of the
+inherited Container Plan 2026 V2.xlsx (whose MRP DATA tab chained lookups over
+a 108,000-row Sage extract and took minutes to refresh). Paste
+`sage/stock_planner_feed.sql` into SQL 1.xlsx and refresh; it returns one
+table in the paste's column order (Code, Description, Carton, 12M, 6M, 3M,
+Bulk stock, Home stock, On POP, Free stock, Flag, On SOP) plus information
+columns (OH stock / SOP / POP, Tibard and OH 6M sales, Tab, Source).
+
+The code list, carton quantities and OBS/REQ flags are not in Sage, so they
+are hard-coded in the script's `@plan` list (taken from the planner on
+17 Dec 2026). Edit that list to add a code or change a flag. Codes with a
+BULK item in Sage or Clockwork (CLO003) as preferred supplier that are not in
+the list come out at the bottom marked `NEW?`; add them to the list or delete
+the rows before pasting.
+
+Each `@plan` row also carries a **Type**: blank/`CW` = Clockwork container
+stock, `TRIM` = trims / labels / cloth, `OTHER` = finished goods from another
+supplier. The feed puts it in column S (Clockwork / Trims / Other supplier) and
+the paste reads it (by a "Type" header if one is pasted, else column S); Trims
+and Other supplier rows get a badge on the code so they are not mistaken for
+Clockwork stock. Column T shows the Sage preferred supplier to check it against.
