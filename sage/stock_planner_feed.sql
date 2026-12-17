@@ -149,12 +149,8 @@ INSERT INTO @plan (Seq, Code, Tab, CartonQty, Flag, Type) VALUES
 (365,'NHSPTTG06493001/221','NHSP',40,'',''),(366,'NHSPTTG06493201/221','NHSP',40,'',''),(367,'NHSPTTG06493401/221','NHSP',40,'',''),(368,'NHSPTTG06493601/221','NHSP',40,'',''),
 (369,'NHSPTTG06493801/221','NHSP',40,'',''),(370,'NHSPTTG06494001/221','NHSP',40,'',''),(371,'NHSPTTG06494201/221','NHSP',40,'',''),(372,'NHSPTTG06494401/221','NHSP',40,'',''),
 (373,'NHSPTTG06494601/221','NHSP',40,'',''),(374,'NHSPTTG06494801/221','NHSP',40,'',''),(375,'NHSPTTG06495001/221','NHSP',40,'',''),(376,'NHSPTTG06495201/221','NHSP',40,'',''),
-(377,'NHSPTTG06495401/221','NHSP',40,'',''),(378,'NHSPTTG06495601/221','NHSP',40,'',''),(379,'AP3005ECO03','Stock',80,'',''),(380,'CICJ0193ECO5201','Stock',50,'',''),
-(381,'CICJ0193ECOLL01','Stock',50,'',''),(382,'CICJ0193ECOMM01','Stock',50,'',''),(383,'CICJ0193ECOSS01','Stock',50,'',''),(384,'CICJ0193ECOXL01','Stock',50,'',''),
-(385,'CICJ0193ECOXS01','Stock',50,'',''),(386,'CJ0193ECO5201','Stock',50,'',''),(387,'CJ0193ECOLL01','Stock',50,'',''),(388,'CJ0193ECOMM01','Stock',50,'',''),
-(389,'CJ0193ECOSS01','Stock',50,'',''),(390,'CJ0193ECOXL01','Stock',50,'',''),(391,'CJ0193ECOXS01','Stock',50,'',''),(392,'CT3082ECOLL03','Stock',42,'',''),
-(393,'CT3082ECOMM03','Stock',42,'',''),(394,'CT3082ECOSS03','Stock',42,'',''),(395,'CT3082ECOXL03','Stock',42,'',''),(396,'CT3082ECOXS03','Stock',42,'',''),
-(397,'CT3082ECOXXL03','Stock',42,'',''),(398,'ALSCJM0193XS01','Bespoke-OH',40,'REQ',''),(399,'ALSCJM0193SS01','Bespoke-OH',40,'REQ',''),(400,'ALSCJM0193MM01','Bespoke-OH',40,'REQ',''),
+(377,'NHSPTTG06495401/221','NHSP',40,'',''),(378,'NHSPTTG06495601/221','NHSP',40,'',''),
+(398,'ALSCJM0193XS01','Bespoke-OH',40,'REQ',''),(399,'ALSCJM0193SS01','Bespoke-OH',40,'REQ',''),(400,'ALSCJM0193MM01','Bespoke-OH',40,'REQ',''),
 (401,'ALSCJM0193LL01','Bespoke-OH',40,'REQ',''),(402,'ALSCJM0193XL01','Bespoke-OH',40,'REQ',''),(403,'ALSCJM01935201','Bespoke-OH',40,'REQ',''),(404,'ALSCJM01935401','Bespoke-OH',40,'REQ',''),
 (405,'ALSCJM01935601','Bespoke-OH',40,'REQ',''),(406,'ALSCJM01936001','Bespoke-OH',40,'REQ',''),(407,'ALSCJM0193XS03','Bespoke-OH',40,'REQ',''),(408,'ALSCJM0193SS03','Bespoke-OH',40,'REQ',''),
 (409,'ALSCJM0193MM03','Bespoke-OH',40,'REQ',''),(410,'ALSCJM0193LL03','Bespoke-OH',40,'REQ',''),(411,'ALSCJM0193XL03','Bespoke-OH',40,'REQ',''),(412,'ALSCJM01935203','Bespoke-OH',40,'REQ',''),
@@ -179,9 +175,12 @@ INSERT INTO @plan (Seq, Code, Tab, CartonQty, Flag, Type) VALUES
 (485,'OHCJSCUMBRIA3401','Bespoke-OH',40,'',''),(486,'OHCJSCUMBRIA3601','Bespoke-OH',40,'',''),(487,'OHCJSCUMBRIA3801','Bespoke-OH',40,'',''),(488,'OHCJSCUMBRIA4001','Bespoke-OH',40,'',''),
 (489,'OHCJSCUMBRIA4201','Bespoke-OH',40,'',''),(490,'OHCJSCUMBRIA4401','Bespoke-OH',40,'',''),(491,'OHCJSCUMBRIA4601','Bespoke-OH',40,'',''),(492,'OHCJSCUMBRIA4801','Bespoke-OH',40,'',''),
 (493,'OHCJSCUMBRIA5001','Bespoke-OH',40,'',''),(494,'OHCJSCUMBRIA5201','Bespoke-OH',40,'',''),
-/* Luke's additions, 17 Dec 2026 (Container Plan V3) */
+/* Luke's additions, 17 Dec 2026 (Container Plan V3). The GC0198 coats are
+   Clockwork made, no longer sold, kept as OBS. The ECO range (AP3005ECO03,
+   CICJ0193ECO*, CJ0193ECO*, CT3082ECO*) came OFF this list the same day: it
+   is now made in the UK on eco fabric and lives on the Production Plan. */
 (495,'CT01964826','Stock',40,'',''),(496,'CT01965028','Stock',40,'',''),(497,'CT01965428','Stock',40,'',''),(498,'CT30825403','Stock',42,'',''),
-(499,'GC01983801','Stock',0,'OBS','OTHER'),(500,'GC01984001','Stock',0,'OBS','OTHER'),(501,'GC01984401','Stock',0,'OBS','OTHER'),
+(499,'GC01983801','Stock',0,'OBS',''),(500,'GC01984001','Stock',0,'OBS',''),(501,'GC01984401','Stock',0,'OBS',''),
 (502,'LABELA9200001','Trims',0,'','TRIM'),(503,'MESH2290901','Trims',0,'','TRIM'),(504,'TAXTABTIBECO16/01','Trims',0,'','TRIM');
 
 IF OBJECT_ID('tempdb..#codes') IS NOT NULL DROP TABLE #codes;
