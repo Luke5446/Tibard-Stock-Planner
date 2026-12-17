@@ -217,3 +217,10 @@ are hard-coded in the script's `@plan` list (taken from the planner on
 BULK item in Sage or Clockwork (CLO003) as preferred supplier that are not in
 the list come out at the bottom marked `NEW?`; add them to the list or delete
 the rows before pasting.
+
+Each `@plan` row also carries a **Type**: blank/`CW` = Clockwork container
+stock, `TRIM` = trims / labels / cloth, `OTHER` = finished goods from another
+supplier. The feed puts it in column S (Clockwork / Trims / Other supplier) and
+the paste reads it (by a "Type" header if one is pasted, else column S); Trims
+and Other supplier rows get a badge on the code so they are not mistaken for
+Clockwork stock. Column T shows the Sage preferred supplier to check it against.

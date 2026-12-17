@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <!-- Changelog
+  2026-12-17  Sage feed for the stock paste: sage/stock_planner_feed.sql replaces the Container Plan 2026 V2.xlsx
+              MRP DATA tab (one script, codes / cartons / OBS-REQ hard-coded in its @plan list). The paste also reads
+              a Type column (S, or a "Type" header): Trims / Other supplier rows get a badge on the code; the old
+              sheet's layout still pastes (every row Clockwork). New row field `type` ('' | 'trim' | 'other'). Keys unchanged.
   2026-12-15  C130 cut to 790 cartons so it loads on pallets: 60 cartons (3,368 units) come off the 15 Dec additions
               on 42 lines (27 additions removed, 15 reduced); the 9 Dec lines are untouched. C130 = 38,938 units.
               Applied once, on load (PO_REPAIRS matched by the 850-carton values; PO_LINE_ADDS / the earlier repairs
@@ -222,6 +226,9 @@ table.main tr:last-child td{border-bottom:none}
 table.main tr.clickable:hover td{background:#f0f7ff;cursor:pointer}
 .row-obs td{color:#9ca3af;background:#fafafa}
 .row-req td{background:#fffbf0}
+.type-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.02em;padding:1px 5px;border-radius:8px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.type-trim{background:#e5e7eb;color:#374151}
+.type-other{background:#fef3c7;color:#92400e}
 .row-excl{opacity:.4}
 .wks-bar{display:flex;align-items:center;gap:5px}
 .wks-track{flex:1;height:5px;border-radius:2px;background:#e5e7eb;min-width:35px}
@@ -393,7 +400,7 @@ body.viewer-mode .view-only{display:block !important}
     <h3>&#9998; Paste stock data</h3>
     <p>From the Sage feed (<code>sage/stock_planner_feed.sql</code> in SQL 1.xlsx): select column A to the last column from the first data row down &rarr; Ctrl+C &rarr; click below &rarr; Ctrl+V. The old Container Plan sheet's <code>A2:O</code> (Stock 2026 / MRP DATA tab) still works too.<br>
     Cols (feed): <code>A</code>=Code &nbsp;<code>B</code>=Desc &nbsp;<code>C</code>=Carton &nbsp;<code>E</code>=6mth Sales &nbsp;<code>G</code>=Bulk stock &nbsp;<code>H</code>=Home stock &nbsp;<code>I</code>=On POP &nbsp;<code>K</code>=Flag(OBS/REQ) &nbsp;<code>L</code>=On SOP (one column left of the old sheet, whose hidden Bulk-code column B is detected and skipped)<br>
-    Free stock is worked out as <strong>Bulk + Home &minus; On SOP</strong>; the pasted Free Stock column is ignored.</p>
+    Free stock is worked out as <strong>Bulk + Home &minus; On SOP</strong>; the pasted Free Stock column is ignored. Column <code>S</code> Type (Clockwork / Trims / Other supplier) puts a badge on non-Clockwork rows.</p>
     <textarea id="pasteTA" placeholder="Click here then Ctrl+V..."></textarea>
     <div style="display:flex;gap:6px">
       <button class="btn btn-p" id="loadBtn" onclick="loadPaste()">&#10003; Load data</button>
@@ -847,11 +854,20 @@ function loadPaste(){
     if(/^bulk/i.test((hc[1]||'').trim())) withB++;
   }
   var hasBulkCol = hdrB || (dataRows>0 && withB > dataRows/2);
+  // Type column (Clockwork / Trims / Other supplier) from the Sage feed
+  // (sage/stock_planner_feed.sql): column S, or wherever a pasted header row
+  // says "Type". Absent (the old Container Plan sheet) = every row Clockwork.
+  var typeIdx = 18;
+  for(var t=0; t<lines.length; t++){
+    var tc=lines[t].trim().split('\t'), t0=(tc[0]||'').trim().toLowerCase();
+    if(t0==='code'||t0==='stock code'){ for(var k=0;k<tc.length;k++){ if((tc[k]||'').trim().toLowerCase()==='type'){ typeIdx=k; break; } } break; }
+  }
   for(var i=0; i<lines.length; i++){
     var cols = lines[i].trim().split('\t');
     if(cols.length < 3) continue;
     var code = (cols[0]||'').trim();
     if(!code || code.toLowerCase()==='code' || code.toLowerCase()==='stock code') continue;
+    var rowType = rowTypeOf(cols[typeIdx]);
     if(hasBulkCol) cols.splice(1,1);
     // Positions (Stock 2026 tab with column B removed):
     // [0]=A Code [1]=C Desc [2]=D Carton [3]=E 12M sales [4]=F 6M sales [5]=G 3M sales
@@ -876,7 +892,8 @@ function loadPaste(){
       free,
       flag,
       bulk,
-      home
+      home,
+      rowType
     ));
   }
   if(!built.length){ alert('No valid rows found.\n\nSelect A2:O[last row] in the Stock 2026 tab, Ctrl+C, then paste here.'); return; }
@@ -897,7 +914,12 @@ function loadPaste(){
   }
 }
 
-function mkRow(code,desc,carton,sales6m,onSOP,onPO,free,flag,bulk,home){
+// Row type from the feed's Type column: '' = Clockwork container stock (default),
+// 'trim' = trims / labels / cloth, 'other' = finished goods from another supplier.
+function rowTypeOf(v){ v=String(v||'').trim().toLowerCase(); return /^trim/.test(v)?'trim': /^other/.test(v)?'other': ''; }
+var ROW_TYPE_LABEL={trim:'Trims', other:'Other supplier'};
+function rowTypeBadge(r){ var t=r&&r.type; return t&&ROW_TYPE_LABEL[t] ? ' <span class="type-badge type-'+t+'" title="'+(t==='trim'?'Trims / labels / cloth, not Clockwork garments':'Bought from another supplier, not Clockwork')+'">'+ROW_TYPE_LABEL[t]+'</span>' : ''; }
+function mkRow(code,desc,carton,sales6m,onSOP,onPO,free,flag,bulk,home,type){
   var ctn = Math.max(carton,1);
   var wkly = sales6m/26;
   var wks = wkly>0 ? (free/wkly) : 999;
@@ -905,7 +927,7 @@ function mkRow(code,desc,carton,sales6m,onSOP,onPO,free,flag,bulk,home){
     wkly===0?'healthy': wks<=4?'critical': wks<=8?'low': wks<=12?'ok': wks>25?'overstock': 'healthy';
   return { _uid:('r'+(_uidSeq++)), code, desc, carton:ctn, sales6m, weeklyUsage:wkly, weeksOfCover:wks,
     onPO, onSOP, free, bulk:(bulk===undefined?null:bulk), home:(home===undefined?null:home),
-    included:flag==='', status, flag, onContainer:0,
+    type:(type||''), included:flag==='', status, flag, onContainer:0,
     airFreightQty:0, actAir:0, airManAdj:false, containerOrderQty:0, adjCartons:0, actCartons:0, manAdj:false };
 }
 
@@ -2369,7 +2391,7 @@ function renderRW(){
     var nh=fn?'<span style="font-size:10px;color:#b91c1c;font-weight:600">&#9888; Out Wk '+fn.week+'</span>':'';
     var ah=fa?rwArrChip(fa,'10px'):'';
     var airh=r.airFreightQty>0?'<span style="font-size:10px;color:#c2410c;font-weight:600">&#9992; '+r.airFreightQty.toLocaleString()+'u</span>':'';
-    return '<div class="rwi"><div class="rwi-h" onclick="toggleRWI(\''+id+'\')"><span class="rwi-code">'+esc(r.code)+'</span>'
+    return '<div class="rwi"><div class="rwi-h" onclick="toggleRWI(\''+id+'\')"><span class="rwi-code">'+esc(r.code)+'</span>'+rowTypeBadge(r)
       +'<span class="rwi-desc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</span>'
       +'<div class="rwi-bgs"><span style="font-size:11px;color:#4b5563">'+(r.weeksOfCover>=99?'99+':r.weeksOfCover.toFixed(1))+' wks</span>'+(bmap[r.status]||'')+nh+ah+airh+'</div>'
       +'<span class="rwi-chev" id="chev-'+id+'">&#9660;</span></div>'
@@ -2732,7 +2754,7 @@ function rowHTML(r){
   var cbH='<input type="checkbox" class="inc-cb"'+(r.included?' checked':'')+' onclick="event.stopPropagation()" onchange="toggleIncl(\''+r._uid+'\',this.checked)">';
   return '<tr class="'+rowCls.trim()+'" id="row-'+id+'" data-uid="'+r._uid+'" data-code="'+esc(r.code)+'">'
     +'<td style="text-align:center">'+cbH+'</td>'
-    +'<td>'+esc(r.code)+'</td>'
+    +'<td>'+esc(r.code)+rowTypeBadge(r)+'</td>'
     +'<td title="'+esc(r.desc)+'" style="max-width:185px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.desc)+'</td>'
     +'<td style="text-align:right">'+r.free.toLocaleString()+'</td>'
     +'<td style="text-align:right">'+r.weeklyUsage.toFixed(1)+'</td>'
