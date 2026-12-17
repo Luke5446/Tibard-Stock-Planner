@@ -220,7 +220,7 @@ the rows before pasting.
 
 Each `@plan` row also carries a **Type**: blank/`CW` = Clockwork container
 stock, `TRIM` = trims / labels / cloth, `OTHER` = finished goods from another
-supplier. The feed puts it in column S (Clockwork / Trims / Other supplier) and
+supplier (or the supplier name, e.g. `Eurocap`). The feed puts it in column S (Clockwork / Trims / Other supplier[: name]) and
 the paste reads it (by a "Type" header if one is pasted, else column S); Trims
 and Other supplier rows get a badge on the code so they are not mistaken for
 Clockwork stock. Column T shows the Sage preferred supplier to check it against.
