@@ -391,9 +391,9 @@ body.viewer-mode .view-only{display:block !important}
   <!-- Stock paste panel -->
   <div id="pastePanel" class="pbox hidden">
     <h3>&#9998; Paste stock data</h3>
-    <p>Select <code>A2:O[last row]</code> in the Stock 2026 tab &rarr; Ctrl+C &rarr; click below &rarr; Ctrl+V<br>
-    Cols: <code>A</code>=Code &nbsp;<code>C</code>=Desc &nbsp;<code>D</code>=Carton &nbsp;<code>F</code>=6mth Sales &nbsp;<code>H</code>=Bulk stock &nbsp;<code>I</code>=Home stock &nbsp;<code>J</code>=On POP &nbsp;<code>L</code>=Flag(OBS/REQ) &nbsp;<code>M</code>=On SOP<br>
-    Free stock is worked out as <strong>Bulk + Home &minus; On SOP</strong>; the sheet's own Free Stock column (K) is ignored because it can include On POP.</p>
+    <p>From the Sage feed (<code>sage/stock_planner_feed.sql</code> in SQL 1.xlsx): select column A to the last column from the first data row down &rarr; Ctrl+C &rarr; click below &rarr; Ctrl+V. The old Container Plan sheet's <code>A2:O</code> (Stock 2026 / MRP DATA tab) still works too.<br>
+    Cols (feed): <code>A</code>=Code &nbsp;<code>B</code>=Desc &nbsp;<code>C</code>=Carton &nbsp;<code>E</code>=6mth Sales &nbsp;<code>G</code>=Bulk stock &nbsp;<code>H</code>=Home stock &nbsp;<code>I</code>=On POP &nbsp;<code>K</code>=Flag(OBS/REQ) &nbsp;<code>L</code>=On SOP (one column left of the old sheet, whose hidden Bulk-code column B is detected and skipped)<br>
+    Free stock is worked out as <strong>Bulk + Home &minus; On SOP</strong>; the pasted Free Stock column is ignored.</p>
     <textarea id="pasteTA" placeholder="Click here then Ctrl+V..."></textarea>
     <div style="display:flex;gap:6px">
       <button class="btn btn-p" id="loadBtn" onclick="loadPaste()">&#10003; Load data</button>
