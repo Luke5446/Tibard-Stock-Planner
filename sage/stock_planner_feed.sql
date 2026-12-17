@@ -16,8 +16,8 @@
    Columns M onwards are extra information only, the planner ignores them:
      M OH stock   N OH on SOP   O OH on POP   P Tibard 6M   Q OH 6M
      R Tab (Stock / Bespoke-OH / NHSP / Trims)
-     S Type: Clockwork / Trims / Other supplier (from the @plan list; the
-       planner reads this column and shows a badge) or NEW? (see below)
+     S Type: Clockwork / Trims / Other supplier[: name] (from the @plan list;
+       the planner reads this column and shows a badge) or NEW? (see below)
      T Sage preferred supplier (information, to check the Type)
 
    Figures:
@@ -49,10 +49,11 @@ SET NOCOUNT ON;
 /* ---------------------------------------------- the planner's code list -- */
 /* (Seq, Code, Tab, CartonQty, Flag, Type) - order = planner order, 17 Dec 2026 */
 DECLARE @plan TABLE (Seq int, Code varchar(60) COLLATE DATABASE_DEFAULT, Tab varchar(20),
-                     CartonQty int, Flag varchar(3), Type varchar(10));
+                     CartonQty int, Flag varchar(3), Type varchar(30));
 /* Type: '' or 'CW' = Clockwork container stock (the default), 'TRIM' = trims /
-   labels / cloth, 'OTHER' = finished goods from another supplier. The planner
-   shows a Trims / Other supplier badge on the row. */
+   labels / cloth, 'OTHER' or a supplier name (e.g. 'Eurocap') = finished goods
+   from another supplier. The planner shows a Trims / Other supplier badge on
+   the row, with the supplier name when one is given. */
 INSERT INTO @plan (Seq, Code, Tab, CartonQty, Flag, Type) VALUES
 (1,'AP031603','Stock',90,'',''),(2,'AP300501PC','Stock',80,'',''),(3,'AP300503','Stock',80,'',''),(4,'AP300531','Stock',80,'',''),
 (5,'AP300547BS','Stock',80,'',''),(6,'AP352803','Stock',160,'',''),(7,'AP352815','Stock',160,'',''),(8,'APP061564','Stock',80,'',''),
@@ -96,10 +97,10 @@ INSERT INTO @plan (Seq, Code, Tab, CartonQty, Flag, Type) VALUES
 (157,'TWAPP281503','Stock',108,'',''),(158,'TWCICJRS0193LL01','Stock',32,'',''),(159,'TWCICJRS0193LL03','Stock',32,'',''),(160,'TWCICJRS0193MM01','Stock',32,'',''),
 (161,'TWCICJRS0193MM03','Stock',32,'',''),(162,'TWCICJRS0193XL01','Stock',32,'',''),(163,'TWCICJRS0193XL03','Stock',32,'',''),(164,'TWCJRS0193MM01','Stock',32,'',''),
 (165,'TWCT3082LL03','Stock',36,'',''),(166,'TWCT3082MM03','Stock',36,'',''),(167,'TWCT3082MM26','Stock',36,'',''),(168,'TWTB0231MM03','Stock',48,'',''),
-(169,'TWHTA9200001','Stock',50,'',''),(170,'WAGHTM016015','Stock',400,'',''),(171,'WAGCJM01935201','Stock',40,'',''),(172,'WAGCJM01935401','Stock',40,'',''),
+(169,'TWHTA9200001','Stock',50,'','Supertouch'),(170,'WAGHTM016015','Stock',400,'',''),(171,'WAGCJM01935201','Stock',40,'',''),(172,'WAGCJM01935401','Stock',40,'',''),
 (173,'WAGCJM01935601','Stock',41,'',''),(174,'WAGCJM0193LL01','Stock',40,'',''),(175,'WAGCJM0193MM01','Stock',40,'',''),(176,'WAGCJM0193SS01','Stock',40,'',''),
 (177,'WAGCJM0193XL01','Stock',40,'',''),(178,'WAGCJM0193XS01','Stock',40,'',''),(179,'AP352801PC','Stock',160,'REQ',''),(180,'AP271503','Stock',170,'REQ',''),
-(181,'PEHTM0203','Stock',200,'',''),(182,'MILHTM0203','Stock',200,'',''),(183,'PEHTM0201','Stock',200,'',''),(184,'MILHTM0201','Stock',200,'',''),
+(181,'PEHTM0203','Stock',200,'','Eurocap'),(182,'MILHTM0203','Stock',200,'','Eurocap'),(183,'PEHTM0201','Stock',200,'','Eurocap'),(184,'MILHTM0201','Stock',200,'','Eurocap'),
 (185,'WT4004LL01','Stock',40,'REQ',''),(186,'WT4004MM01','Stock',40,'REQ',''),(187,'WT4004SS01','Stock',40,'REQ',''),(188,'WT4004XL01','Stock',40,'REQ',''),
 (189,'WT4004XX01','Stock',40,'REQ',''),(190,'ASKAPP066964/693','Stock',160,'REQ',''),(191,'CT01964601','Stock',40,'REQ',''),(192,'CT0196LL01','Stock',40,'REQ',''),
 (193,'CT0196MM01','Stock',40,'REQ',''),(194,'CT0196SS01','Stock',40,'REQ',''),(195,'CT0196XL01','Stock',40,'REQ',''),(196,'FBAPP064007','Stock',120,'OBS',''),
@@ -148,12 +149,8 @@ INSERT INTO @plan (Seq, Code, Tab, CartonQty, Flag, Type) VALUES
 (365,'NHSPTTG06493001/221','NHSP',40,'',''),(366,'NHSPTTG06493201/221','NHSP',40,'',''),(367,'NHSPTTG06493401/221','NHSP',40,'',''),(368,'NHSPTTG06493601/221','NHSP',40,'',''),
 (369,'NHSPTTG06493801/221','NHSP',40,'',''),(370,'NHSPTTG06494001/221','NHSP',40,'',''),(371,'NHSPTTG06494201/221','NHSP',40,'',''),(372,'NHSPTTG06494401/221','NHSP',40,'',''),
 (373,'NHSPTTG06494601/221','NHSP',40,'',''),(374,'NHSPTTG06494801/221','NHSP',40,'',''),(375,'NHSPTTG06495001/221','NHSP',40,'',''),(376,'NHSPTTG06495201/221','NHSP',40,'',''),
-(377,'NHSPTTG06495401/221','NHSP',40,'',''),(378,'NHSPTTG06495601/221','NHSP',40,'',''),(379,'AP3005ECO03','Bespoke-OH',80,'',''),(380,'CICJ0193ECO5201','Bespoke-OH',50,'',''),
-(381,'CICJ0193ECOLL01','Bespoke-OH',50,'',''),(382,'CICJ0193ECOMM01','Bespoke-OH',50,'',''),(383,'CICJ0193ECOSS01','Bespoke-OH',50,'',''),(384,'CICJ0193ECOXL01','Bespoke-OH',50,'',''),
-(385,'CICJ0193ECOXS01','Bespoke-OH',50,'',''),(386,'CJ0193ECO5201','Bespoke-OH',50,'',''),(387,'CJ0193ECOLL01','Bespoke-OH',50,'',''),(388,'CJ0193ECOMM01','Bespoke-OH',50,'',''),
-(389,'CJ0193ECOSS01','Bespoke-OH',50,'',''),(390,'CJ0193ECOXL01','Bespoke-OH',50,'',''),(391,'CJ0193ECOXS01','Bespoke-OH',50,'',''),(392,'CT3082ECOLL03','Bespoke-OH',42,'',''),
-(393,'CT3082ECOMM03','Bespoke-OH',42,'',''),(394,'CT3082ECOSS03','Bespoke-OH',42,'',''),(395,'CT3082ECOXL03','Bespoke-OH',42,'',''),(396,'CT3082ECOXS03','Bespoke-OH',42,'',''),
-(397,'CT3082ECOXXL03','Bespoke-OH',42,'',''),(398,'ALSCJM0193XS01','Bespoke-OH',40,'REQ',''),(399,'ALSCJM0193SS01','Bespoke-OH',40,'REQ',''),(400,'ALSCJM0193MM01','Bespoke-OH',40,'REQ',''),
+(377,'NHSPTTG06495401/221','NHSP',40,'',''),(378,'NHSPTTG06495601/221','NHSP',40,'',''),
+(398,'ALSCJM0193XS01','Bespoke-OH',40,'REQ',''),(399,'ALSCJM0193SS01','Bespoke-OH',40,'REQ',''),(400,'ALSCJM0193MM01','Bespoke-OH',40,'REQ',''),
 (401,'ALSCJM0193LL01','Bespoke-OH',40,'REQ',''),(402,'ALSCJM0193XL01','Bespoke-OH',40,'REQ',''),(403,'ALSCJM01935201','Bespoke-OH',40,'REQ',''),(404,'ALSCJM01935401','Bespoke-OH',40,'REQ',''),
 (405,'ALSCJM01935601','Bespoke-OH',40,'REQ',''),(406,'ALSCJM01936001','Bespoke-OH',40,'REQ',''),(407,'ALSCJM0193XS03','Bespoke-OH',40,'REQ',''),(408,'ALSCJM0193SS03','Bespoke-OH',40,'REQ',''),
 (409,'ALSCJM0193MM03','Bespoke-OH',40,'REQ',''),(410,'ALSCJM0193LL03','Bespoke-OH',40,'REQ',''),(411,'ALSCJM0193XL03','Bespoke-OH',40,'REQ',''),(412,'ALSCJM01935203','Bespoke-OH',40,'REQ',''),
@@ -178,9 +175,12 @@ INSERT INTO @plan (Seq, Code, Tab, CartonQty, Flag, Type) VALUES
 (485,'OHCJSCUMBRIA3401','Bespoke-OH',40,'',''),(486,'OHCJSCUMBRIA3601','Bespoke-OH',40,'',''),(487,'OHCJSCUMBRIA3801','Bespoke-OH',40,'',''),(488,'OHCJSCUMBRIA4001','Bespoke-OH',40,'',''),
 (489,'OHCJSCUMBRIA4201','Bespoke-OH',40,'',''),(490,'OHCJSCUMBRIA4401','Bespoke-OH',40,'',''),(491,'OHCJSCUMBRIA4601','Bespoke-OH',40,'',''),(492,'OHCJSCUMBRIA4801','Bespoke-OH',40,'',''),
 (493,'OHCJSCUMBRIA5001','Bespoke-OH',40,'',''),(494,'OHCJSCUMBRIA5201','Bespoke-OH',40,'',''),
-/* Luke's additions, 17 Dec 2026 (Container Plan V3) */
+/* Luke's additions, 17 Dec 2026 (Container Plan V3). The GC0198 coats are
+   Clockwork made, no longer sold, kept as OBS. The ECO range (AP3005ECO03,
+   CICJ0193ECO*, CJ0193ECO*, CT3082ECO*) came OFF this list the same day: it
+   is now made in the UK on eco fabric and lives on the Production Plan. */
 (495,'CT01964826','Stock',40,'',''),(496,'CT01965028','Stock',40,'',''),(497,'CT01965428','Stock',40,'',''),(498,'CT30825403','Stock',42,'',''),
-(499,'GC01983801','Stock',0,'OBS','OTHER'),(500,'GC01984001','Stock',0,'OBS','OTHER'),(501,'GC01984401','Stock',0,'OBS','OTHER'),
+(499,'GC01983801','Stock',0,'OBS',''),(500,'GC01984001','Stock',0,'OBS',''),(501,'GC01984401','Stock',0,'OBS',''),
 (502,'LABELA9200001','Trims',0,'','TRIM'),(503,'MESH2290901','Trims',0,'','TRIM'),(504,'TAXTABTIBECO16/01','Trims',0,'','TRIM');
 
 IF OBJECT_ID('tempdb..#codes') IS NOT NULL DROP TABLE #codes;
@@ -282,7 +282,12 @@ cw_candidates AS (
 /* --------------------------------------------------- the row set -- */
 codes AS (
     SELECT p.Seq, p.Code, p.Tab, p.CartonQty, p.Flag,
-           CASE UPPER(ISNULL(p.Type,'')) WHEN 'TRIM' THEN 'Trims' WHEN 'OTHER' THEN 'Other supplier' ELSE 'Clockwork' END AS Type
+           CASE UPPER(LTRIM(RTRIM(ISNULL(p.Type,''))))
+                WHEN ''      THEN 'Clockwork'
+                WHEN 'CW'    THEN 'Clockwork'
+                WHEN 'TRIM'  THEN 'Trims'
+                WHEN 'OTHER' THEN 'Other supplier'
+                ELSE 'Other supplier: ' + LTRIM(RTRIM(p.Type)) END AS Type
     FROM   @plan p
     UNION ALL
     SELECT 100000 + ROW_NUMBER() OVER (ORDER BY c.Code), c.Code, '', 0, '', 'NEW?'
