@@ -213,7 +213,7 @@ columns (OH stock / SOP / POP, Tibard and OH 6M sales, Tab, Source).
 
 The code list, carton quantities and OBS/REQ flags are not in Sage, so they
 are hard-coded in the script's `@plan` list (taken from the planner on
-17 Dec 2026). Edit that list to add a code or change a flag. Codes with a
+17 Dec 2026; 485 codes once the UK-made ECO range came off). Edit that list to add a code or change a flag. Codes with a
 BULK item in Sage or Clockwork (CLO003) as preferred supplier that are not in
 the list come out at the bottom marked `NEW?`; add them to the list or delete
 the rows before pasting.
